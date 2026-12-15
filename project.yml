@@ -1,0 +1,176 @@
+name: Freefall
+options:
+  bundleIdPrefix: dev.freefall
+  deploymentTarget:
+    macOS: "15.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    CODE_SIGN_IDENTITY: "-"
+    CODE_SIGNING_ALLOWED: "NO"
+    CODE_SIGNING_REQUIRED: "NO"
+
+targets:
+  FreefallCore:
+    type: library.static
+    platform: macOS
+    sources:
+      - Sources/FreefallCore
+    settings:
+      base:
+        PRODUCT_NAME: FreefallCore
+
+  Safety:
+    type: library.static
+    platform: macOS
+    sources:
+      - Sources/Safety
+    dependencies:
+      - target: FreefallCore
+
+  Perception:
+    type: library.static
+    platform: macOS
+    sources:
+      - Sources/Perception
+    dependencies:
+      - target: FreefallCore
+      - target: Safety
+      - sdk: ApplicationServices.framework
+      - sdk: AVFoundation.framework
+      - sdk: CoreGraphics.framework
+      - sdk: ScreenCaptureKit.framework
+      - sdk: Vision.framework
+
+  Control:
+    type: library.static
+    platform: macOS
+    sources:
+      - Sources/Control
+    dependencies:
+      - target: FreefallCore
+      - target: Safety
+      - sdk: ApplicationServices.framework
+      - sdk: Carbon.framework
+      - sdk: CoreGraphics.framework
+
+  Overlay:
+    type: library.static
+    platform: macOS
+    sources:
+      - Sources/Overlay
+    dependencies:
+      - target: FreefallCore
+      - sdk: AppKit.framework
+
+  MCP:
+    type: library.static
+    platform: macOS
+    sources:
+      - Sources/MCP
+    dependencies:
+      - target: FreefallCore
+      - sdk: Network.framework
+
+  Backends:
+    type: library.static
+    platform: macOS
+    sources:
+      - Sources/Backends
+    dependencies:
+      - target: FreefallCore
+      - target: MCP
+      - sdk: AppKit.framework
+      - sdk: Security.framework
+
+  Voice:
+    type: library.static
+    platform: macOS
+    sources:
+      - Sources/Voice
+    dependencies:
+      - target: FreefallCore
+      - sdk: AVFoundation.framework
+      - sdk: Speech.framework
+
+  Orchestrator:
+    type: library.static
+    platform: macOS
+    sources:
+      - Sources/Orchestrator
+    dependencies:
+      - target: FreefallCore
+      - target: Safety
+      - target: Perception
+      - target: Control
+      - target: Overlay
+      - target: MCP
+      - target: Backends
+      - target: Voice
+
+  HUD:
+    type: library.static
+    platform: macOS
+    sources:
+      - Sources/HUD
+    dependencies:
+      - target: FreefallCore
+      - target: Safety
+      - target: Control
+      - target: Overlay
+      - target: MCP
+      - target: Backends
+      - target: Voice
+      - target: Orchestrator
+      - sdk: AppKit.framework
+      - sdk: SwiftUI.framework
+
+  Freefall:
+    type: application
+    platform: macOS
+    sources:
+      - Sources/FreefallApp
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.freefall.app
+        INFOPLIST_FILE: Resources/Info.plist
+        GENERATE_INFOPLIST_FILE: "NO"
+        LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/../Frameworks"
+    dependencies:
+      - target: FreefallCore
+      - target: Safety
+      - target: Perception
+      - target: Control
+      - target: Overlay
+      - target: MCP
+      - target: Backends
+      - target: Voice
+      - target: Orchestrator
+      - target: HUD
+      - sdk: AppKit.framework
+      - sdk: SwiftUI.framework
+      - sdk: ApplicationServices.framework
+      - sdk: Carbon.framework
+      - sdk: CoreGraphics.framework
+      - sdk: ScreenCaptureKit.framework
+      - sdk: Speech.framework
+      - sdk: AVFoundation.framework
+      - sdk: Vision.framework
+      - sdk: Network.framework
+      - sdk: Security.framework
+      - sdk: libsqlite3.tbd
+
+  FreefallMCPBridge:
+    type: tool
+    platform: macOS
+    sources:
+      - Sources/FreefallMCPBridge
+    dependencies:
+      - target: FreefallCore
+      - target: MCP
+      - sdk: AppKit.framework
+      - sdk: ApplicationServices.framework
+      - sdk: CoreGraphics.framework
+      - sdk: Network.framework
+      - sdk: Security.framework

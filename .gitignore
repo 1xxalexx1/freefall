@@ -1,0 +1,8 @@
+.build/
+.build-*/
+build/
+Freefall.xcodeproj/
+.DS_Store
+*.xcresult
+.agent-logs/
+.swiftpm/

@@ -1,0 +1,82 @@
+{
+  "id": "safari-hacker-news",
+  "turns": [
+    {
+      "expect_contains": "Hacker News",
+      "events": [
+        { "delay_ms": 5 },
+        { "text": "Opening Safari and searching for Hacker News." },
+        {
+          "tool_call": {
+            "id": "safari_hn_1",
+            "name": "desktop_act_batch",
+            "arguments": {
+              "steps": [
+                { "action": "focus_app", "bundle_id_or_name": "Safari" },
+                { "action": "hotkey", "keys": ["cmd", "l"] },
+                { "action": "type_text", "text": "hacker news", "submit": true }
+              ],
+              "cursor_speed": "fast"
+            }
+          }
+        },
+        { "usage": { "input": 420, "output": 85, "cached_input": 100 } }
+      ],
+      "stop_reason": "tool_use"
+    },
+    {
+      "events": [
+        { "delay_ms": 5 },
+        { "text": "Highlighting and opening the top Hacker News post." },
+        {
+          "tool_call": {
+            "id": "safari_hn_2",
+            "name": "desktop_annotate",
+            "arguments": {
+              "items": [
+                {
+                  "id": "top-post-box",
+                  "kind": "box",
+                  "rect": { "x": 120, "y": 160, "width": 520, "height": 28 },
+                  "text": "Top Hacker News post",
+                  "color": "#FF6600"
+                }
+              ],
+              "duration_ms": 5000
+            }
+          }
+        },
+        {
+          "tool_call": {
+            "id": "safari_hn_3",
+            "name": "desktop_act_batch",
+            "arguments": {
+              "steps": [
+                { "action": "click_element", "id": "e1", "button": "left", "clicks": 1 }
+              ],
+              "cursor_speed": "fast"
+            }
+          }
+        },
+        { "usage": { "input": 510, "output": 95, "cached_input": 320 } }
+      ],
+      "stop_reason": "tool_use"
+    },
+    {
+      "events": [
+        { "delay_ms": 5 },
+        {
+          "tool_call": {
+            "id": "safari_hn_4",
+            "name": "desktop_done",
+            "arguments": {
+              "summary": "Opened Safari, searched for Hacker News, and opened the top post."
+            }
+          }
+        },
+        { "usage": { "input": 380, "output": 45, "cached_input": 300 } }
+      ],
+      "stop_reason": "tool_use"
+    }
+  ]
+}

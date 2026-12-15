@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleIdentifier</key>
+	<string>dev.freefall.app</string>
+	<key>CFBundleName</key>
+	<string>Freefall</string>
+	<key>CFBundleExecutable</key>
+	<string>Freefall</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>0.1.0</string>
+	<key>CFBundleVersion</key>
+	<string>1</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>15.0</string>
+	<key>NSHighResolutionCapable</key>
+	<true/>
+	<key>LSUIElement</key>
+	<true/>
+	<key>NSAppleEventsUsageDescription</key>
+	<string>Freefall uses AppleEvents to focus applications and drive app-native commands when you ask it to act on your desktop.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Freefall captures microphone audio locally for on-device speech recognition so you can talk to the agent. Audio never leaves your machine.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Freefall transcribes your voice on device so you can speak instructions and interrupt the agent mid-task.</string>
+	<key>NSPrincipalClass</key>
+	<string>NSApplication</string>
+</dict>
+</plist>
