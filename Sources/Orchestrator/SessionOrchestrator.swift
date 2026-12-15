@@ -562,6 +562,19 @@ public actor SessionOrchestrator {
                 let summary = recordedActions.isEmpty ? "Completed instruction: \(instruction)" : recordedActions.joined(separator: "; ")
                 await writeAuditEntry(summary: summary, usage: turnResult.usage, latencyMs: modelMs, backend: backend)
                 snapshot.lastSummary = snapshot.lastSummary ?? summary
+
+                // If the model replied conversationally (no mutating actions) or asked a question
+                // without calling desktop_say, surface its reply as a floating bubble automatically.
+                let replyText = activeAssistantIndex
+                    .map { snapshot.messages[$0].text.trimmingCharacters(in: .whitespacesAndNewlines) } ?? ""
+                let didMutatingAction = !recordedActions.isEmpty || turnResult.toolCalls.contains { call in
+                    call.name.contains("desktop_act_batch") || call.name.contains("desktop_annotate")
+                }
+                if !saidThisTurn, !replyText.isEmpty, (!didMutatingAction || replyText.hasSuffix("?")) {
+                    let readMs = min(10_000, max(5_000, replyText.count * 45))
+                    snapshot.activeBubble = AgentBubble(text: replyText, durationMs: readMs)
+                }
+
                 finishAssistantMessage()
                 setPhase(.completed, status: "Done")
                 finishedCleanly = true
