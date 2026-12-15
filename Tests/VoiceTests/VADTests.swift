@@ -150,4 +150,19 @@ final class VADTests: XCTestCase {
         XCTAssertFalse(r.isSpeech)
         XCTAssertNil(r.transition)
     }
+
+    func testLoudNonSpeechSpikesDoNotPoisonNoiseFloor() {
+        var vad = VoiceActivityDetector(onsetFrames: 2, hangoverFrames: 3)
+        // High-frequency hiss/sibilant outside speech ZCR band (alternating +/-0.5 => ZCR ~ 1.0)
+        let loudHiss = (0..<Self.frameSize).map { $0 % 2 == 0 ? Float(0.5) : Float(-0.5) }
+        for _ in 0..<20 {
+            _ = vad.process(samples: loudHiss)
+        }
+        XCTAssertLessThanOrEqual(vad.noiseFloor, vad.maxNoiseFloor)
+
+        // Normal speaking voice (amplitude 0.14 => RMS ~ 0.10) must still trigger speechStarted.
+        _ = vad.process(samples: sineFrame(amplitude: 0.14, frameIndex: 0))
+        let second = vad.process(samples: sineFrame(amplitude: 0.14, frameIndex: 1))
+        XCTAssertEqual(second.transition, .speechStarted)
+    }
 }

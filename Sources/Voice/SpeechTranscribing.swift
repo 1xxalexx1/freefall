@@ -201,7 +201,9 @@ public actor AppleSpeechTranscriberEngine: SpeechTranscribing {
 
 @available(macOS 26, *)
 private actor ModernBackend: SpeechRecognitionSegment {
-    nonisolated let rotatesPerUtterance = false
+    /// Rotate per utterance so `SpeechAnalyzer` flushes cleanly after each prompt
+    /// and never stalls on long continuous sessions.
+    nonisolated let rotatesPerUtterance = true
     private var analyzer: SpeechAnalyzer?
     private var inputContinuation: AsyncStream<AnalyzerInput>.Continuation?
     private var resultsTask: Task<Void, Never>?
@@ -251,6 +253,7 @@ private actor ModernBackend: SpeechRecognitionSegment {
         guard let out = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: capacity) else { return }
         var supplied = false
         var error: NSError?
+        converter.reset()
         converter.convert(to: out, error: &error) { _, status in
             if supplied { status.pointee = .noDataNow; return nil }
             supplied = true

@@ -28,6 +28,9 @@ public struct VoiceActivityDetector: Sendable {
     public var zcrRange: ClosedRange<Float>
     /// EMA coefficient for the noise-floor tracker.
     public var noiseFloorAlpha: Float
+    /// Upper cap on the adaptive noise floor so loud clicks/speech outside the
+    /// speech ZCR band can never poison the threshold and blind the detector.
+    public var maxNoiseFloor: Float
     /// RMS that maps to level 1.0.
     public var levelFullScaleRMS: Float
 
@@ -42,6 +45,7 @@ public struct VoiceActivityDetector: Sendable {
                 minRMSThreshold: Float = 0.01,
                 zcrRange: ClosedRange<Float> = 0.01...0.45,
                 noiseFloorAlpha: Float = 0.05,
+                maxNoiseFloor: Float = 0.03,
                 levelFullScaleRMS: Float = 0.25) {
         self.onsetFrames = max(1, onsetFrames)
         self.hangoverFrames = max(0, hangoverFrames)
@@ -49,6 +53,7 @@ public struct VoiceActivityDetector: Sendable {
         self.minRMSThreshold = minRMSThreshold
         self.zcrRange = zcrRange
         self.noiseFloorAlpha = noiseFloorAlpha
+        self.maxNoiseFloor = max(0.001, maxNoiseFloor)
         self.levelFullScaleRMS = levelFullScaleRMS
         self.noiseFloor = 0
     }
@@ -102,8 +107,17 @@ public struct VoiceActivityDetector: Sendable {
             }
         } else {
             onsetCount = 0
-            // Adapt the noise floor only while idle and not looking at speech-like energy.
-            noiseFloor = noiseFloor == 0 ? rms : noiseFloor + noiseFloorAlpha * (rms - noiseFloor)
+            // Adapt the noise floor only on quiet background frames; never let loud
+            // speech/sibilants/clicks outside `zcrRange` poison the floor upward.
+            let clamped = min(rms, maxNoiseFloor)
+            if noiseFloor == 0 {
+                noiseFloor = clamped
+            } else if clamped < noiseFloor {
+                // Decay downward faster when room quiets back down.
+                noiseFloor += (noiseFloorAlpha * 2.0) * (clamped - noiseFloor)
+            } else if rms <= maxNoiseFloor {
+                noiseFloor = min(maxNoiseFloor, noiseFloor + noiseFloorAlpha * (clamped - noiseFloor))
+            }
         }
         return VADFrameResult(level: level, isSpeech: isSpeaking, transition: transition)
     }
